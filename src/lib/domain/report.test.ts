@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { computeBalances } from "./balances";
+import { DomainError } from "./errors";
 import { monthlyReport, type ChoreCompletion, type DatedExpense } from "./report";
 import type { Member } from "./types";
 
@@ -136,5 +137,49 @@ describe("monthlyReport — explanations", () => {
 
   it("AC US8.5: a member who neither paid nor took part in an expense gets no line for it", () => {
     expect(rowOf(report, "a")?.expenseLines.map((line) => line.expenseId)).toEqual(["e-rent", "e-power"]);
+  });
+});
+
+describe("monthlyReport — invalid input", () => {
+  const base = { members, month: "2026-11", completions: [], expenses: [] };
+  const codeOf = (run: () => unknown) => {
+    try {
+      run();
+    } catch (error) {
+      return error instanceof DomainError ? error.code : "not a DomainError";
+    }
+    return "no error";
+  };
+
+  it.each(["2026-1", "2026/11", "26-11", "2026-13", "2026-00", "november"])(
+    "AC US8.6: rejects the month %j",
+    (month) => {
+      expect(codeOf(() => monthlyReport({ ...base, month }))).toBe("INVALID_DATE");
+    },
+  );
+
+  it.each(["2026-11-31", "2026-02-29", "2026-11-1", "2026-11-03T10:00", ""])(
+    "AC US8.6: rejects the completion date %j",
+    (doneOn) => {
+      expect(codeOf(() => monthlyReport({ ...base, completions: [done("a", 1, doneOn)] }))).toBe("INVALID_DATE");
+    },
+  );
+
+  it("AC US8.6: rejects an expense date that isn't a real day, even outside the month", () => {
+    const expense: DatedExpense = { id: "e", description: "x", paidBy: "a", total: 100, split: { mode: "even" }, date: "2026-04-31" };
+    expect(codeOf(() => monthlyReport({ ...base, expenses: [expense] }))).toBe("INVALID_DATE");
+  });
+
+  it("AC US8.6: accepts Feb 29 in a leap year", () => {
+    expect(codeOf(() => monthlyReport({ ...base, month: "2028-02", completions: [done("a", 1, "2028-02-29")] }))).toBe("no error");
+  });
+
+  it("AC US8.6: rejects a completion by someone who isn't a member", () => {
+    expect(codeOf(() => monthlyReport({ ...base, completions: [done("zoe", 1, "2026-11-02")] }))).toBe("UNKNOWN_MEMBER");
+  });
+
+  it("AC US8.6: rejects an expense paid by someone who isn't a member", () => {
+    const expense: DatedExpense = { id: "e", description: "x", paidBy: "zoe", total: 100, split: { mode: "even" }, date: "2026-11-02" };
+    expect(codeOf(() => monthlyReport({ ...base, expenses: [expense] }))).toBe("UNKNOWN_MEMBER");
   });
 });
