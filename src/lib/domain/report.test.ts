@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { monthlyReport, type ChoreCompletion } from "./report";
+import { computeBalances } from "./balances";
+import { monthlyReport, type ChoreCompletion, type DatedExpense } from "./report";
 import type { Member } from "./types";
 
 const members: Member[] = [
@@ -63,5 +64,44 @@ describe("monthlyReport — effort points", () => {
       expenses: [],
     });
     expect(rowOf(report, "k")?.points).toBe(5);
+  });
+});
+
+const expenses: DatedExpense[] = [
+  // Oct 31 and Dec 1 are outside November and must not count.
+  { id: "e-oct", description: "Halloween snacks", paidBy: "a", total: 3000, split: { mode: "even" }, date: "2026-10-31" },
+  { id: "e-rent", description: "Rent", paidBy: "a", total: 270000, split: { mode: "shares", shares: { a: 2, s: 1, k: 1 } }, date: "2026-11-01" },
+  { id: "e-power", description: "Electricity", paidBy: "s", total: 8737, split: { mode: "even" }, date: "2026-11-15" },
+  { id: "e-pizza", description: "Pizza night", paidBy: "s", total: 4200, split: { mode: "even", among: ["s", "k"] }, date: "2026-11-30" },
+  { id: "e-dec", description: "Groceries", paidBy: "k", total: 5000, split: { mode: "even" }, date: "2026-12-01" },
+];
+
+describe("monthlyReport — money", () => {
+  const report = monthlyReport({ members, month: "2026-11", completions: [], expenses });
+
+  it("AC US8.3: paid is the total of the expenses the member paid that month", () => {
+    expect(rowOf(report, "a")?.paid).toBe(270000);
+    expect(rowOf(report, "s")?.paid).toBe(8737 + 4200);
+    expect(rowOf(report, "k")?.paid).toBe(0);
+  });
+
+  it("AC US8.3: owed is the member's part of each split that month", () => {
+    // Rent 2:1:1 → 135000 / 67500 / 67500. Electricity 8737 even → 2913 / 2912 / 2912. Pizza 4200 among s, k → 2100 each.
+    expect(rowOf(report, "a")?.owed).toBe(135000 + 2913);
+    expect(rowOf(report, "s")?.owed).toBe(67500 + 2912 + 2100);
+    expect(rowOf(report, "k")?.owed).toBe(67500 + 2912 + 2100);
+  });
+
+  it("AC US8.3: paid − owed equals the member's balance over the same month's expenses", () => {
+    const november = expenses.filter((e) => e.date.startsWith("2026-11-"));
+    const balances = computeBalances(members.map((m) => m.id), november);
+    for (const row of report.rows) {
+      expect(row.paid - row.owed).toBe(balances[row.memberId].balance);
+    }
+  });
+
+  it("AC US8.4: across the household, total paid equals total owed", () => {
+    const sum = (key: "paid" | "owed") => report.rows.reduce((total, row) => total + row[key], 0);
+    expect(sum("paid")).toBe(sum("owed"));
   });
 });
