@@ -1,4 +1,5 @@
 import type { Expense } from "./balances";
+import { DomainError } from "./errors";
 import { splitExpense } from "./split";
 import type { Cents, Member } from "./types";
 
@@ -42,6 +43,26 @@ export type ReportInput = {
   expenses: readonly DatedExpense[];
 };
 
+const MONTH = /^(\d{4})-(\d{2})$/;
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function checkMonth(month: string): void {
+  const match = MONTH.exec(month);
+  const m = match ? Number(match[2]) : 0;
+  if (m < 1 || m > 12) throw new DomainError("INVALID_DATE", `"${month}" isn't a month like 2026-11.`);
+}
+
+/** A real calendar day in `YYYY-MM-DD` form. Date.UTC is pure (no clock), so determinism holds. */
+function checkDay(date: string): void {
+  const match = DAY.exec(date);
+  if (match) {
+    const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const parsed = new Date(Date.UTC(y, m - 1, d));
+    if (parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d) return;
+  }
+  throw new DomainError("INVALID_DATE", `"${date}" isn't a real date like 2026-11-03.`);
+}
+
 /** US8: effort points done, money paid and money owed per member for one calendar month. */
 export function monthlyReport({ members, month, completions, expenses }: ReportInput): MonthlyReport {
   const inMonth = (date: string) => date.startsWith(`${month}-`);
@@ -51,14 +72,20 @@ export function monthlyReport({ members, month, completions, expenses }: ReportI
     memberIds.map((id) => [id, { memberId: id, points: 0, paid: 0, owed: 0, choreLines: [], expenseLines: [] }]),
   );
 
+  checkMonth(month);
+
   for (const completion of completions) {
+    checkDay(completion.doneOn);
     const row = rows.get(completion.memberId);
-    if (!row || !inMonth(completion.doneOn)) continue;
+    if (!row) throw new DomainError("UNKNOWN_MEMBER", `${completion.memberId} is not in the household.`);
+    if (!inMonth(completion.doneOn)) continue;
     row.points += completion.weight;
     row.choreLines.push({ choreId: completion.choreId, doneOn: completion.doneOn, weight: completion.weight });
   }
 
   for (const expense of expenses) {
+    checkDay(expense.date);
+    if (!rows.has(expense.paidBy)) throw new DomainError("UNKNOWN_MEMBER", `${expense.paidBy} is not in the household.`);
     if (!inMonth(expense.date)) continue;
     // The same split rules as the ledger (US5), so the report can never disagree with balances (US6).
     const parts = new Map(Object.entries(splitExpense(expense, memberIds)));
