@@ -14,11 +14,19 @@ export type ChoreCompletion = {
 /** An expense with the day it was paid (ISO `YYYY-MM-DD`). */
 export type DatedExpense = Expense & { date: string };
 
+/** One completion behind a member's points (CLAUDE.md decision 5: explainable). */
+export type ChoreLine = { choreId: string; doneOn: string; weight: number };
+
+/** One expense behind a member's paid/owed. */
+export type ExpenseLine = { expenseId: string; description: string; date: string; paid: Cents; owed: Cents };
+
 export type ReportRow = {
   memberId: string;
   points: number;
   paid: Cents;
   owed: Cents;
+  choreLines: ChoreLine[];
+  expenseLines: ExpenseLine[];
 };
 
 export type MonthlyReport = {
@@ -39,21 +47,28 @@ export function monthlyReport({ members, month, completions, expenses }: ReportI
   const inMonth = (date: string) => date.startsWith(`${month}-`);
   const memberIds = members.map((m) => m.id);
   // One row per member in join order (US8.1). A Map, so ids like "constructor" are just ids.
-  const rows = new Map<string, ReportRow>(memberIds.map((id) => [id, { memberId: id, points: 0, paid: 0, owed: 0 }]));
+  const rows = new Map<string, ReportRow>(
+    memberIds.map((id) => [id, { memberId: id, points: 0, paid: 0, owed: 0, choreLines: [], expenseLines: [] }]),
+  );
 
   for (const completion of completions) {
     const row = rows.get(completion.memberId);
-    if (row && inMonth(completion.doneOn)) row.points += completion.weight;
+    if (!row || !inMonth(completion.doneOn)) continue;
+    row.points += completion.weight;
+    row.choreLines.push({ choreId: completion.choreId, doneOn: completion.doneOn, weight: completion.weight });
   }
 
   for (const expense of expenses) {
     if (!inMonth(expense.date)) continue;
-    const payer = rows.get(expense.paidBy);
-    if (payer) payer.paid += expense.total;
     // The same split rules as the ledger (US5), so the report can never disagree with balances (US6).
-    for (const [id, part] of Object.entries(splitExpense(expense, memberIds))) {
-      const row = rows.get(id);
-      if (row) row.owed += part;
+    const parts = new Map(Object.entries(splitExpense(expense, memberIds)));
+    for (const row of rows.values()) {
+      const paid = row.memberId === expense.paidBy ? expense.total : 0;
+      const owed = parts.get(row.memberId) ?? 0;
+      if (paid === 0 && owed === 0) continue;
+      row.paid += paid;
+      row.owed += owed;
+      row.expenseLines.push({ expenseId: expense.id, description: expense.description, date: expense.date, paid, owed });
     }
   }
 
