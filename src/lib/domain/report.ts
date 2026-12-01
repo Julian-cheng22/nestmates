@@ -63,8 +63,26 @@ function checkDay(date: string): void {
   throw new DomainError("INVALID_DATE", `"${date}" isn't a real date like 2026-11-03.`);
 }
 
+/** All input checks up front (US8.6), like `validate` in chores.ts, so the loops below only add things up. */
+function validate({ members, month, completions, expenses }: ReportInput): void {
+  checkMonth(month);
+  const ids = new Set(members.map((m) => m.id));
+  for (const completion of completions) {
+    checkDay(completion.doneOn);
+    if (!ids.has(completion.memberId)) {
+      throw new DomainError("UNKNOWN_MEMBER", `${completion.memberId} is not in the household.`);
+    }
+  }
+  for (const expense of expenses) {
+    checkDay(expense.date);
+    if (!ids.has(expense.paidBy)) throw new DomainError("UNKNOWN_MEMBER", `${expense.paidBy} is not in the household.`);
+  }
+}
+
 /** US8: effort points done, money paid and money owed per member for one calendar month. */
-export function monthlyReport({ members, month, completions, expenses }: ReportInput): MonthlyReport {
+export function monthlyReport(input: ReportInput): MonthlyReport {
+  validate(input);
+  const { members, month, completions, expenses } = input;
   const inMonth = (date: string) => date.startsWith(`${month}-`);
   const memberIds = members.map((m) => m.id);
   // One row per member in join order (US8.1). A Map, so ids like "constructor" are just ids.
@@ -72,20 +90,14 @@ export function monthlyReport({ members, month, completions, expenses }: ReportI
     memberIds.map((id) => [id, { memberId: id, points: 0, paid: 0, owed: 0, choreLines: [], expenseLines: [] }]),
   );
 
-  checkMonth(month);
-
   for (const completion of completions) {
-    checkDay(completion.doneOn);
     const row = rows.get(completion.memberId);
-    if (!row) throw new DomainError("UNKNOWN_MEMBER", `${completion.memberId} is not in the household.`);
-    if (!inMonth(completion.doneOn)) continue;
+    if (!row || !inMonth(completion.doneOn)) continue;
     row.points += completion.weight;
     row.choreLines.push({ choreId: completion.choreId, doneOn: completion.doneOn, weight: completion.weight });
   }
 
   for (const expense of expenses) {
-    checkDay(expense.date);
-    if (!rows.has(expense.paidBy)) throw new DomainError("UNKNOWN_MEMBER", `${expense.paidBy} is not in the household.`);
     if (!inMonth(expense.date)) continue;
     // The same split rules as the ledger (US5), so the report can never disagree with balances (US6).
     const parts = new Map(Object.entries(splitExpense(expense, memberIds)));
