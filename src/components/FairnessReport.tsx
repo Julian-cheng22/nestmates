@@ -71,7 +71,7 @@ export function FairnessReport({ members, chores, month, completions, expenses }
                   ) : (
                     row.choreLines.map((line, i) => (
                       <li key={`c${i}`}>
-                        {choreName.get(line.choreId) ?? line.choreId} on {line.doneOn}: {line.weight} points
+                        {choreName.get(line.choreId) ?? line.choreId} on {line.doneOn}: {line.weight} {line.weight === 1 ? "point" : "points"}
                       </li>
                     ))
                   )}
