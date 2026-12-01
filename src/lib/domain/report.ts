@@ -1,4 +1,5 @@
 import type { Expense } from "./balances";
+import { splitExpense } from "./split";
 import type { Cents, Member } from "./types";
 
 /** A chore someone did. `weight` is copied when it's done, so later weight changes don't rewrite past months. */
@@ -34,15 +35,20 @@ export type ReportInput = {
 };
 
 /** US8: effort points done, money paid and money owed per member for one calendar month. */
-export function monthlyReport({ members, month, completions }: ReportInput): MonthlyReport {
+export function monthlyReport({ members, month, completions, expenses }: ReportInput): MonthlyReport {
   const inMonth = (date: string) => date.startsWith(`${month}-`);
+  const memberIds = members.map((m) => m.id);
+  const monthExpenses = expenses.filter((e) => inMonth(e.date));
+  // The same split rules as the ledger (US5), so the report can never disagree with balances (US6).
+  const parts = monthExpenses.map((e) => new Map(Object.entries(splitExpense(e, memberIds))));
+
   const rows = members.map((member) => ({
     memberId: member.id,
     points: completions
       .filter((c) => c.memberId === member.id && inMonth(c.doneOn))
       .reduce((sum, c) => sum + c.weight, 0),
-    paid: 0,
-    owed: 0,
+    paid: monthExpenses.filter((e) => e.paidBy === member.id).reduce((sum, e) => sum + e.total, 0),
+    owed: parts.reduce((sum, split) => sum + (split.get(member.id) ?? 0), 0),
   }));
   return { month, rows };
 }
