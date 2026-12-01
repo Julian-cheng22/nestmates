@@ -105,3 +105,36 @@ describe("monthlyReport — money", () => {
     expect(sum("paid")).toBe(sum("owed"));
   });
 });
+
+describe("monthlyReport — explanations", () => {
+  const report = monthlyReport({
+    members,
+    month: "2026-11",
+    completions: [done("a", 3, "2026-11-03", "c-bathroom"), done("a", 1, "2026-11-10"), done("a", 2, "2026-12-02")],
+    expenses,
+  });
+
+  it("AC US8.5: chore lines list each completion that month and add up to the points", () => {
+    const alex = rowOf(report, "a");
+    expect(alex?.choreLines).toEqual([
+      { choreId: "c-bathroom", doneOn: "2026-11-03", weight: 3 },
+      { choreId: "c-trash", doneOn: "2026-11-10", weight: 1 },
+    ]);
+    expect(alex?.choreLines.reduce((sum, line) => sum + line.weight, 0)).toBe(alex?.points);
+  });
+
+  it("AC US8.5: expense lines show paid and owed per expense and add up to the totals", () => {
+    const sam = rowOf(report, "s");
+    expect(sam?.expenseLines).toEqual([
+      { expenseId: "e-rent", description: "Rent", date: "2026-11-01", paid: 0, owed: 67500 },
+      { expenseId: "e-power", description: "Electricity", date: "2026-11-15", paid: 8737, owed: 2912 },
+      { expenseId: "e-pizza", description: "Pizza night", date: "2026-11-30", paid: 4200, owed: 2100 },
+    ]);
+    expect(sam?.expenseLines.reduce((sum, line) => sum + line.paid, 0)).toBe(sam?.paid);
+    expect(sam?.expenseLines.reduce((sum, line) => sum + line.owed, 0)).toBe(sam?.owed);
+  });
+
+  it("AC US8.5: a member who neither paid nor took part in an expense gets no line for it", () => {
+    expect(rowOf(report, "a")?.expenseLines.map((line) => line.expenseId)).toEqual(["e-rent", "e-power"]);
+  });
+});
