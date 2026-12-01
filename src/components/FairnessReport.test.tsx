@@ -55,6 +55,8 @@ describe("FairnessReport", () => {
     const alex = within(why).getByRole("listitem", { name: "Alex" });
     expect(alex).toHaveTextContent("Clean bathroom on 2026-11-03: 3 points");
     expect(alex).toHaveTextContent("Groceries on 2026-11-02: paid $90.00, share $30.00");
+    expect(within(why).getByRole("listitem", { name: "Sam" })).toHaveTextContent("Take out trash on 2026-11-04: 1 point");
+    expect(within(why).getByRole("listitem", { name: "Sam" })).not.toHaveTextContent("1 points");
     const kim = within(why).getByRole("listitem", { name: "Kim" });
     expect(kim).toHaveTextContent("No chores done this month");
   });
