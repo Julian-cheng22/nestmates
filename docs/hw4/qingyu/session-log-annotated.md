@@ -136,5 +136,9 @@ instead of naming me, because both of us now work with it; `docs/hw4/<partner>/`
 > One long session, no `/clear` or `/compact`: the feature fit in context, and the plan file plus small commits meant
 > nothing important lived only in the conversation. What carried context was the `@docs/PRD.md` import (the agent
 > read the ACs without being pasted them), the committed plan, and saving each red output to a file as it happened
-> so this log quotes real output instead of memory. I did not demonstrate `/init` myself; Ruoyu's `/init` output and
-> first iterations are in `docs/hw4/claude-md-v1-init-output.md` and `claude-md-iteration.md`.
+> so this log quotes real output instead of memory.
+>
+> Afterwards I ran a second, separate CLI session in a fresh clone to demonstrate the rest: the trust prompt showing
+> the 19 pre-approved permissions, `/init` against the existing CLAUDE.md (it added two Layout lines and nothing
+> else), `/context`, `/compact` (the session re-read the plan and PRD files, not the chat), `/clear` and
+> `claude --continue`. Output and notes: `docs/hw4/qingyu/claude-md-init-and-context.md`.
