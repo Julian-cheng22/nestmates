@@ -92,4 +92,19 @@ describe("respondToSwap", () => {
     expect(r.request).toEqual({ ...pending, status: "declined" });
     expect(r.assignments).toEqual(assignments);
   });
+
+  it.each([
+    ["the requester", "m1"],
+    ["a bystander", "m3"],
+  ])("AC US4.10: %s can't answer the request (NOT_SWAP_TARGET)", (_who, actorId) => {
+    for (const accept of [true, false]) {
+      expect(codeOf(() => respondToSwap({ ...answer, actorId, accept }))).toBe("NOT_SWAP_TARGET");
+    }
+  });
+
+  it.each(["accepted", "declined"] as const)("AC US4.10: a request already %s can't be answered again (SWAP_CLOSED)", (status) => {
+    for (const accept of [true, false]) {
+      expect(codeOf(() => respondToSwap({ ...answer, request: { ...pending, status }, accept }))).toBe("SWAP_CLOSED");
+    }
+  });
 });
