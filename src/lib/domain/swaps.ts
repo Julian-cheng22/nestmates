@@ -24,11 +24,19 @@ export type RequestSwapInput = {
 };
 
 /** US4.5: the assignee asks another member to take a chore. Nothing is reassigned until they accept. */
-export function requestSwap({ members, assignments, id, actorId, choreId, toId }: RequestSwapInput): SwapRequest {
+export function requestSwap(input: RequestSwapInput): SwapRequest {
+  const { members, assignments, completions, requests, id, actorId, choreId, toId } = input;
   if (assignments.find((a) => a.choreId === choreId)?.memberId !== actorId) {
     throw new DomainError("NOT_ASSIGNEE", `Only the member this chore is assigned to can hand it off.`);
   }
   if (toId === actorId) throw new DomainError("INVALID_SWAP", `You can't hand a chore to yourself.`);
   if (!members.some((m) => m.id === toId)) throw new DomainError("UNKNOWN_MEMBER", `${toId} is not in the household.`);
+  if (completions.some((c) => c.choreId === choreId)) {
+    throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
+  }
+  // One open offer per chore, so two people can't both accept it (plan D7).
+  if (requests.some((r) => r.choreId === choreId && r.status === "pending")) {
+    throw new DomainError("SWAP_PENDING", `This chore already has a swap request waiting for an answer.`);
+  }
   return { id, choreId, fromId: actorId, toId, status: "pending" };
 }
