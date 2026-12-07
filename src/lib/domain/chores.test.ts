@@ -16,6 +16,15 @@ const trash: Chore = { id: "c-trash", name: "Trash", weight: 1 };
 const memberOf = (r: ReturnType<typeof assignWeek>, choreId: string) =>
   r.assignments.find((a) => a.choreId === choreId)?.memberId;
 
+const codeOf = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (e) {
+    return e instanceof DomainError ? e.code : "not a DomainError";
+  }
+  return "did not throw";
+};
+
 describe("assignWeek", () => {
   it("AC US3.a: assigns every chore to exactly one member", () => {
     const r = assignWeek({ members, chores: [trash, dishes, bathroom] });
@@ -83,15 +92,6 @@ describe("assignWeek", () => {
   });
 
   describe("validation", () => {
-    const codeOf = (fn: () => unknown) => {
-      try {
-        fn();
-      } catch (e) {
-        return e instanceof DomainError ? e.code : "not a DomainError";
-      }
-      return "did not throw";
-    };
-
     it.each([0, 6, -1, 2.5, Number.NaN])("rejects weight %s (US2: integers 1–5)", (weight) => {
       expect(codeOf(() => assignWeek({ members, chores: [{ id: "x", name: "X", weight }] }))).toBe("INVALID_WEIGHT");
     });
@@ -122,5 +122,13 @@ describe("defineChore", () => {
       weight: 3,
       frequency: "weekly",
     });
+  });
+
+  it.each([0, -1, 6, 2.5, Number.NaN])("AC US2.2: rejects weight %s", (weight) => {
+    expect(codeOf(() => defineChore({ ...draft, weight }))).toBe("INVALID_WEIGHT");
+  });
+
+  it.each([1, 5])("AC US2.2: accepts the boundary weight %s", (weight) => {
+    expect(defineChore({ ...draft, weight }).weight).toBe(weight);
   });
 });
