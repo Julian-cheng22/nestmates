@@ -107,4 +107,21 @@ describe("respondToSwap", () => {
       expect(codeOf(() => respondToSwap({ ...answer, request: { ...pending, status }, accept }))).toBe("SWAP_CLOSED");
     }
   });
+
+  it("AC US4.11: accepting after the chore stopped being the requester's is rejected (NOT_ASSIGNEE)", () => {
+    const moved = assignments.map((a) => (a.choreId === "c-bath" ? { ...a, memberId: "m3" } : a));
+    expect(codeOf(() => respondToSwap({ ...answer, assignments: moved }))).toBe("NOT_ASSIGNEE");
+  });
+
+  it("AC US4.11: accepting after the chore was done is rejected (ALREADY_DONE)", () => {
+    const completions = [{ choreId: "c-bath", memberId: "m1", weight: 3, doneOn: "2026-12-02" }];
+    expect(codeOf(() => respondToSwap({ ...answer, completions }))).toBe("ALREADY_DONE");
+  });
+
+  it("AC US4.11: a stale request can still be declined, which changes nothing", () => {
+    const completions = [{ choreId: "c-bath", memberId: "m1", weight: 3, doneOn: "2026-12-02" }];
+    const r = respondToSwap({ ...answer, completions, accept: false });
+    expect(r.request.status).toBe("declined");
+    expect(r.assignments).toEqual(assignments);
+  });
 });
