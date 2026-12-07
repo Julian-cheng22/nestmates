@@ -25,7 +25,9 @@ export function markDone(input: MarkDoneInput): ChoreCompletion {
     throw new DomainError("UNKNOWN_MEMBER", `${actorId} is not in the household.`);
   }
   const assignment = assignments.find((a) => a.choreId === choreId);
-  if (!assignment) throw new DomainError("UNKNOWN_CHORE", `${choreId} isn't one of this week's chores.`);
+  const chore = chores.find((c) => c.id === choreId);
+  // Without the definition there is no weight; a 0-point completion would quietly skew US8.
+  if (!assignment || !chore) throw new DomainError("UNKNOWN_CHORE", `${choreId} isn't one of this week's chores.`);
   assertDay(doneOn);
   // PRD "their own chore": no admin override, and a flagged chore (memberId null) has no owner (plan D1, D2).
   if (assignment.memberId !== actorId) {
@@ -35,6 +37,5 @@ export function markDone(input: MarkDoneInput): ChoreCompletion {
   if (completions.some((c) => c.choreId === choreId)) {
     throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
   }
-  const weight = chores.find((c) => c.id === choreId)?.weight ?? 0;
-  return { choreId, memberId: actorId, weight, doneOn };
+  return { choreId, memberId: actorId, weight: chore.weight, doneOn };
 }
