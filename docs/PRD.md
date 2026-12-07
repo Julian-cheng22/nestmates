@@ -28,6 +28,11 @@ Roles are **per household**: one person can be admin of one household and a room
 ### US2 — Define weighted recurring chores (admin)
 - A chore has a name, an effort weight (integer 1–5), and a frequency (weekly).
 - Weights are positive integers; 0 or negative weights are rejected.
+- (US2.1) A draft with a non-blank name, an integer weight 1–5 and frequency `weekly` becomes a chore with the same
+  id, the trimmed name, that weight and frequency `weekly`.
+- (US2.2) A weight that is 0, negative, above 5, or not a whole number is rejected with a clear error.
+- (US2.3) A name that is empty or only whitespace is rejected with a clear error.
+- (US2.4) Any frequency other than `weekly` is rejected with a clear error.
 
 ### US3 — Fair automatic chore rotation (roommate)  ← *HW4 Part 2 feature*
 - Each week every chore is assigned to exactly one **available** member (members marked *away* that week are skipped).
