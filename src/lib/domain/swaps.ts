@@ -55,7 +55,8 @@ export type RespondInput = {
 export type RespondResult = { request: SwapRequest; assignments: Assignment[] };
 
 /** US4.8: the target answers a swap request. Accepting hands them the chore; inputs are never mutated. */
-export function respondToSwap({ members, assignments, request, actorId, accept }: RespondInput): RespondResult {
+export function respondToSwap(input: RespondInput): RespondResult {
+  const { members, assignments, completions, request, actorId, accept } = input;
   // A hand-off needs the other member's own yes (PRD US4); nobody answers for them (plan D6).
   if (actorId !== request.toId) {
     throw new DomainError("NOT_SWAP_TARGET", `Only the member being asked can answer this swap request.`);
@@ -64,6 +65,13 @@ export function respondToSwap({ members, assignments, request, actorId, accept }
     throw new DomainError("SWAP_CLOSED", `This swap request was already ${request.status}.`);
   }
   if (!accept) return { request: { ...request, status: "declined" }, assignments: [...assignments] };
+  // The week may have moved on since the request was made (plan D8).
+  if (assignments.find((a) => a.choreId === request.choreId)?.memberId !== request.fromId) {
+    throw new DomainError("NOT_ASSIGNEE", `This chore is no longer assigned to the member who offered it.`);
+  }
+  if (completions.some((c) => c.choreId === request.choreId)) {
+    throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
+  }
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
   return {
     request: { ...request, status: "accepted" },
