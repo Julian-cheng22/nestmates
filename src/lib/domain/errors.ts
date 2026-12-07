@@ -11,7 +11,8 @@ export type DomainErrorCode =
   | "EXACT_MISMATCH"
   | "UNBALANCED"
   | "TOO_MANY_MEMBERS"
-  | "INVALID_DATE";
+  | "INVALID_DATE"
+  | "NOT_ASSIGNEE";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {
