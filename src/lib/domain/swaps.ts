@@ -55,7 +55,8 @@ export type RespondInput = {
 export type RespondResult = { request: SwapRequest; assignments: Assignment[] };
 
 /** US4.8: the target answers a swap request. Accepting hands them the chore; inputs are never mutated. */
-export function respondToSwap({ members, assignments, request }: RespondInput): RespondResult {
+export function respondToSwap({ members, assignments, request, accept }: RespondInput): RespondResult {
+  if (!accept) return { request: { ...request, status: "declined" }, assignments: [...assignments] };
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
   return {
     request: { ...request, status: "accepted" },
