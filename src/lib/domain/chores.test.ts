@@ -131,4 +131,8 @@ describe("defineChore", () => {
   it.each([1, 5])("AC US2.2: accepts the boundary weight %s", (weight) => {
     expect(defineChore({ ...draft, weight }).weight).toBe(weight);
   });
+
+  it.each(["", "   ", "\t\n"])("AC US2.3: rejects a blank name %j", (name) => {
+    expect(codeOf(() => defineChore({ ...draft, name }))).toBe("INVALID_NAME");
+  });
 });
