@@ -43,6 +43,21 @@ Roles are **per household**: one person can be admin of one household and a room
 
 ### US4 — Mark done / request swap (roommate)
 - A member marks their own chore done; a swap needs the other member's acceptance.
+- (US4.1) The member a chore is assigned to marks it done on a real date → a completion with that chore, that
+  member, the chore's current weight and the date.
+- (US4.2) Anyone else — another roommate, the admin, or anyone on an unassigned chore — is rejected with a clear error.
+- (US4.3) A chore that already has a completion this week is rejected with a clear error.
+- (US4.4) A chore that isn't in this week's assignments, an actor who isn't a member, or a date that isn't a real
+  `YYYY-MM-DD` is rejected with a clear error.
+- (US4.5) A swap hands one chore to another member. The assignee requests it for an open chore → a pending request
+  from them to that member; the assignments don't change yet.
+- (US4.6) A request from anyone but the assignee, to themselves, or to a non-member is rejected with a clear error.
+- (US4.7) A request for a chore that is already done or already has a pending request is rejected with a clear error.
+- (US4.8) When the target accepts, the chore is reassigned to them with a reason, the request becomes accepted, and
+  every other assignment is unchanged.
+- (US4.9) When the target declines, the request becomes declined and the assignments are unchanged.
+- (US4.10) Only the target may respond; a request that isn't pending can't be answered again.
+- (US4.11) Accepting a stale request — the chore is no longer the requester's, or is already done — is rejected.
 
 ### US5 — Log and split an expense (roommate)  ← *HW4 Part 3 TDD feature*
 - Amounts are stored in **integer cents**; no floating-point money anywhere.
