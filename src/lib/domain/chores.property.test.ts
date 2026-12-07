@@ -1,7 +1,8 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { assignWeek, scheduleWeeks } from "./chores";
+import { assignWeek, defineChore, scheduleWeeks } from "./chores";
+import { DomainError } from "./errors";
 import type { Chore, Member } from "./types";
 
 // Households of 2–8 members (PRD US1) with 0–8 chores of weight 1–5 (US2).
@@ -109,5 +110,33 @@ describe("scheduleWeeks", () => {
 
   it("returns zeroed points for every member when there are no weeks", () => {
     expect(scheduleWeeks({ members, chores, awayByWeek: [] })).toEqual({ weeks: [], points: { m1: 0, m2: 0 } });
+  });
+});
+
+describe("defineChore invariants (US2.2)", () => {
+  const nameArb = fc.string({ minLength: 1 }).filter((s) => s.trim() !== "");
+
+  it("accepts an integer weight iff it is 1–5, and keeps it", () => {
+    fc.assert(
+      fc.property(nameArb, fc.integer({ min: -100, max: 100 }), (name, weight) => {
+        const define = () => defineChore({ id: "c", name, weight, frequency: "weekly" });
+        if (weight >= 1 && weight <= 5) {
+          expect(define().weight).toBe(weight);
+        } else {
+          expect(define).toThrow(DomainError);
+        }
+      }),
+    );
+  });
+
+  it("rejects every non-integer weight", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ noNaN: false }).filter((w) => !Number.isInteger(w)),
+        (weight) => {
+          expect(() => defineChore({ id: "c", name: "C", weight, frequency: "weekly" })).toThrow(DomainError);
+        },
+      ),
+    );
   });
 });
