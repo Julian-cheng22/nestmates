@@ -1,0 +1,76 @@
+- generic [active] [ref=f4e1]:
+  - main [ref=f4e2]:
+    - generic [ref=f4e3]:
+      - link "← Nestmates" [ref=f4e4] [cursor=pointer]:
+        - /url: /
+      - heading "Monthly fairness report" [level=1] [ref=f4e5]
+      - paragraph [ref=f4e6]: Effort points and money for each roommate this month, so an imbalance shows up early. Every number lists the chores and expenses behind it.
+    - generic [ref=f4e7]:
+      - heading "November 2026" [level=2] [ref=f4e8]
+      - table [ref=f4e9]:
+        - rowgroup [ref=f4e10]:
+          - row [ref=f4e11]:
+            - columnheader "Member" [ref=f4e12]
+            - columnheader "Effort points" [ref=f4e13]
+            - columnheader "Paid" [ref=f4e14]
+            - columnheader "Share" [ref=f4e15]
+            - columnheader "Net" [ref=f4e16]
+        - rowgroup [ref=f4e17]:
+          - row [ref=f4e18]:
+            - rowheader "Alex" [ref=f4e19]
+            - cell "11" [ref=f4e20]
+            - cell "$2,700.00" [ref=f4e21]
+            - cell "$1,421.23" [ref=f4e22]
+            - cell "$1,278.77" [ref=f4e23]
+          - row [ref=f4e24]:
+            - rowheader "Sam" [ref=f4e25]
+            - cell "10" [ref=f4e26]
+            - cell "$129.37" [ref=f4e27]
+            - cell "$785.12" [ref=f4e28]
+            - cell "−$655.75" [ref=f4e29]
+          - row [ref=f4e30]:
+            - rowheader "Kim" [ref=f4e31]
+            - cell "9" [ref=f4e32]
+            - cell "$154.20" [ref=f4e33]
+            - cell "$777.22" [ref=f4e34]
+            - cell "−$623.02" [ref=f4e35]
+      - region "Why these numbers" [ref=f4e36]:
+        - heading "Why these numbers" [level=3] [ref=f4e37]
+        - list [ref=f4e38]:
+          - listitem [ref=f4e39]:
+            - paragraph [ref=f4e40]: Alex
+            - list [ref=f4e41]:
+              - listitem [ref=f4e42]: "Clean bathroom on 2026-11-02: 3 points"
+              - listitem [ref=f4e43]: "Vacuum on 2026-11-12: 2 points"
+              - listitem [ref=f4e44]: "Take out trash on 2026-11-13: 1 point"
+              - listitem [ref=f4e45]: "Wipe kitchen on 2026-11-18: 2 points"
+              - listitem [ref=f4e46]: "Clean bathroom on 2026-11-23: 3 points"
+              - listitem [ref=f4e47]: "Rent on 2026-11-01: paid $2,700.00, share $1,350.00"
+              - listitem [ref=f4e48]: "Electricity on 2026-11-14: paid $0.00, share $29.13"
+              - listitem [ref=f4e49]: "Costco run on 2026-11-09: paid $0.00, share $42.10"
+          - listitem [ref=f4e50]:
+            - paragraph [ref=f4e51]: Sam
+            - list [ref=f4e52]:
+              - listitem [ref=f4e53]: "Wipe kitchen on 2026-11-03: 2 points"
+              - listitem [ref=f4e54]: "Clean bathroom on 2026-11-09: 3 points"
+              - listitem [ref=f4e55]: "Vacuum on 2026-11-19: 2 points"
+              - listitem [ref=f4e56]: "Take out trash on 2026-11-20: 1 point"
+              - listitem [ref=f4e57]: "Wipe kitchen on 2026-11-24: 2 points"
+              - listitem [ref=f4e58]: "Rent on 2026-11-01: paid $0.00, share $675.00"
+              - listitem [ref=f4e59]: "Electricity on 2026-11-14: paid $87.37, share $29.12"
+              - listitem [ref=f4e60]: "Costco run on 2026-11-09: paid $0.00, share $60.00"
+              - listitem [ref=f4e61]: "Pizza night on 2026-11-21: paid $42.00, share $21.00"
+          - listitem [ref=f4e62]:
+            - paragraph [ref=f4e63]: Kim
+            - list [ref=f4e64]:
+              - listitem [ref=f4e65]: "Vacuum on 2026-11-04: 2 points"
+              - listitem [ref=f4e66]: "Take out trash on 2026-11-05: 1 point"
+              - listitem [ref=f4e67]: "Wipe kitchen on 2026-11-10: 2 points"
+              - listitem [ref=f4e68]: "Clean bathroom on 2026-11-16: 3 points"
+              - listitem [ref=f4e69]: "Take out trash on 2026-11-27: 1 point"
+              - listitem [ref=f4e70]: "Rent on 2026-11-01: paid $0.00, share $675.00"
+              - listitem [ref=f4e71]: "Electricity on 2026-11-14: paid $0.00, share $29.12"
+              - listitem [ref=f4e72]: "Costco run on 2026-11-09: paid $154.20, share $52.10"
+              - listitem [ref=f4e73]: "Pizza night on 2026-11-21: paid $0.00, share $21.00"
+  - button "Open Next.js Dev Tools" [ref=f4e79] [cursor=pointer]
+  - alert [ref=f4e83]

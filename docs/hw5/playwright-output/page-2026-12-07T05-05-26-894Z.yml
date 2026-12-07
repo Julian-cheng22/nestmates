@@ -1,0 +1,149 @@
+- generic [active] [ref=e1]:
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - link "← Nestmates" [ref=e25] [cursor=pointer]:
+        - /url: /
+      - heading "Chore rotation" [level=1] [ref=e26]
+      - paragraph [ref=e27]: Each chore goes to whoever has the fewest effort points so far. Mark someone away and their chores move to the others. Hover a row to see why it was assigned.
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - region "Week 1" [ref=e30]:
+          - heading "Week 1" [level=2] [ref=e31]
+          - group "Away in week 1" [ref=e32]:
+            - generic [ref=e34]:
+              - checkbox "Alex away" [ref=e35]
+              - text: Alex away
+            - generic [ref=e36]:
+              - checkbox "Sam away" [ref=e37]
+              - text: Sam away
+            - generic [ref=e38]:
+              - checkbox "Kim away" [ref=e39]
+              - text: Kim away
+          - list [ref=e40]:
+            - 'listitem "fewest points: Alex 0 (Sam 0, Kim 0)" [ref=e41]':
+              - generic [ref=e42]:
+                - text: Clean bathroom
+                - generic [ref=e43]: (3 pt)
+              - generic [ref=e44]: Alex
+            - 'listitem "fewest points: Sam 0 (Alex 3, Kim 0)" [ref=e45]':
+              - generic [ref=e46]:
+                - text: Wipe kitchen
+                - generic [ref=e47]: (2 pt)
+              - generic [ref=e48]: Sam
+            - 'listitem "fewest points: Kim 0 (Alex 3, Sam 2)" [ref=e49]':
+              - generic [ref=e50]:
+                - text: Vacuum
+                - generic [ref=e51]: (2 pt)
+              - generic [ref=e52]: Kim
+            - 'listitem "fewest points: Sam 2 (Alex 3, Kim 2)" [ref=e53]':
+              - generic [ref=e54]:
+                - text: Take out trash
+                - generic [ref=e55]: (1 pt)
+              - generic [ref=e56]: Sam
+        - region "Week 2" [ref=e57]:
+          - heading "Week 2" [level=2] [ref=e58]
+          - group "Away in week 2" [ref=e59]:
+            - generic [ref=e61]:
+              - checkbox "Alex away" [ref=e62]
+              - text: Alex away
+            - generic [ref=e63]:
+              - checkbox "Sam away" [ref=e64]
+              - text: Sam away
+            - generic [ref=e65]:
+              - checkbox "Kim away" [ref=e66]
+              - text: Kim away
+          - list [ref=e67]:
+            - 'listitem "fewest points: Kim 2 (Alex 3, Sam 3)" [ref=e68]':
+              - generic [ref=e69]:
+                - text: Clean bathroom
+                - generic [ref=e70]: (3 pt)
+              - generic [ref=e71]: Kim
+            - 'listitem "fewest points: Alex 3 (Sam 3, Kim 5)" [ref=e72]':
+              - generic [ref=e73]:
+                - text: Wipe kitchen
+                - generic [ref=e74]: (2 pt)
+              - generic [ref=e75]: Alex
+            - 'listitem "fewest points: Sam 3 (Alex 5, Kim 5)" [ref=e76]':
+              - generic [ref=e77]:
+                - text: Vacuum
+                - generic [ref=e78]: (2 pt)
+              - generic [ref=e79]: Sam
+            - 'listitem "fewest points: Alex 5 (Sam 5, Kim 5)" [ref=e80]':
+              - generic [ref=e81]:
+                - text: Take out trash
+                - generic [ref=e82]: (1 pt)
+              - generic [ref=e83]: Alex
+        - region "Week 3" [ref=e84]:
+          - heading "Week 3" [level=2] [ref=e85]
+          - group "Away in week 3" [ref=e86]:
+            - generic [ref=e88]:
+              - checkbox "Alex away" [ref=e89]
+              - text: Alex away
+            - generic [ref=e90]:
+              - checkbox "Sam away" [ref=e91]
+              - text: Sam away
+            - generic [ref=e92]:
+              - checkbox "Kim away" [ref=e93]
+              - text: Kim away
+          - list [ref=e94]:
+            - 'listitem "fewest points: Sam 5 (Alex 6, Kim 5)" [ref=e95]':
+              - generic [ref=e96]:
+                - text: Clean bathroom
+                - generic [ref=e97]: (3 pt)
+              - generic [ref=e98]: Sam
+            - 'listitem "fewest points: Kim 5 (Alex 6, Sam 8)" [ref=e99]':
+              - generic [ref=e100]:
+                - text: Wipe kitchen
+                - generic [ref=e101]: (2 pt)
+              - generic [ref=e102]: Kim
+            - 'listitem "fewest points: Alex 6 (Sam 8, Kim 7)" [ref=e103]':
+              - generic [ref=e104]:
+                - text: Vacuum
+                - generic [ref=e105]: (2 pt)
+              - generic [ref=e106]: Alex
+            - 'listitem "fewest points: Kim 7 (Alex 8, Sam 8)" [ref=e107]':
+              - generic [ref=e108]:
+                - text: Take out trash
+                - generic [ref=e109]: (1 pt)
+              - generic [ref=e110]: Kim
+        - region "Week 4" [ref=e111]:
+          - heading "Week 4" [level=2] [ref=e112]
+          - group "Away in week 4" [ref=e113]:
+            - generic [ref=e115]:
+              - checkbox "Alex away" [ref=e116]
+              - text: Alex away
+            - generic [ref=e117]:
+              - checkbox "Sam away" [ref=e118]
+              - text: Sam away
+            - generic [ref=e119]:
+              - checkbox "Kim away" [ref=e120]
+              - text: Kim away
+          - list [ref=e121]:
+            - 'listitem "fewest points: Alex 8 (Sam 8, Kim 8)" [ref=e122]':
+              - generic [ref=e123]:
+                - text: Clean bathroom
+                - generic [ref=e124]: (3 pt)
+              - generic [ref=e125]: Alex
+            - 'listitem "fewest points: Sam 8 (Alex 11, Kim 8)" [ref=e126]':
+              - generic [ref=e127]:
+                - text: Wipe kitchen
+                - generic [ref=e128]: (2 pt)
+              - generic [ref=e129]: Sam
+            - 'listitem "fewest points: Kim 8 (Alex 11, Sam 10)" [ref=e130]':
+              - generic [ref=e131]:
+                - text: Vacuum
+                - generic [ref=e132]: (2 pt)
+              - generic [ref=e133]: Kim
+            - 'listitem "fewest points: Sam 10 (Alex 11, Kim 10)" [ref=e134]':
+              - generic [ref=e135]:
+                - text: Take out trash
+                - generic [ref=e136]: (1 pt)
+              - generic [ref=e137]: Sam
+      - region "Effort points after 4 weeks" [ref=e138]:
+        - heading "Effort points after 4 weeks" [level=2] [ref=e139]
+        - list [ref=e140]:
+          - listitem [ref=e141]: "Alex: 11"
+          - listitem [ref=e142]: "Sam: 11"
+          - listitem [ref=e143]: "Kim: 10"
+  - button "Open Next.js Dev Tools" [ref=e19] [cursor=pointer]
+  - alert [ref=e13]: Chore rotation

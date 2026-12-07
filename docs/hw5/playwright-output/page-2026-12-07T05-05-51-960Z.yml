@@ -1,0 +1,17 @@
+- generic [active] [ref=f5e1]:
+  - main [ref=f5e2]:
+    - heading "Nestmates" [level=1] [ref=f5e3]
+    - paragraph [ref=f5e4]: Fair chores and clear bills for shared apartments.
+    - navigation [ref=f5e5]:
+      - list [ref=f5e6]:
+        - listitem [ref=f5e7]:
+          - link "Chore rotation" [ref=f5e8] [cursor=pointer]:
+            - /url: /chores
+        - listitem [ref=f5e9]:
+          - link "Bills and settle up" [ref=f5e10] [cursor=pointer]:
+            - /url: /ledger
+        - listitem [ref=f5e11]:
+          - link "Monthly fairness report" [ref=f5e12] [cursor=pointer]:
+            - /url: /report
+  - button "Open Next.js Dev Tools" [ref=f5e18] [cursor=pointer]
+  - alert [ref=f5e22]
