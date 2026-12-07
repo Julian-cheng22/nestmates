@@ -54,4 +54,19 @@ describe("requestSwap", () => {
   it("AC US4.6: a swap to a non-member is rejected (UNKNOWN_MEMBER)", () => {
     expect(codeOf(() => requestSwap({ ...ask, toId: "m-stranger" }))).toBe("UNKNOWN_MEMBER");
   });
+
+  it("AC US4.7: a chore that is already done can't be handed off (ALREADY_DONE)", () => {
+    const completions = [{ choreId: "c-bath", memberId: "m1", weight: 3, doneOn: "2026-12-02" }];
+    expect(codeOf(() => requestSwap({ ...ask, completions }))).toBe("ALREADY_DONE");
+  });
+
+  it("AC US4.7: a second request while one is pending is rejected (SWAP_PENDING)", () => {
+    const requests = [requestSwap(ask)];
+    expect(codeOf(() => requestSwap({ ...ask, requests, id: "s2", toId: "m3" }))).toBe("SWAP_PENDING");
+  });
+
+  it("AC US4.7: a declined request doesn't block a new one", () => {
+    const requests = [{ ...requestSwap(ask), status: "declined" as const }];
+    expect(requestSwap({ ...ask, requests, id: "s2", toId: "m3" }).status).toBe("pending");
+  });
 });
