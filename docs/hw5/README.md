@@ -39,6 +39,18 @@ v1 → v2 at a glance (same CLI flags in both runs):
 | --- | --- | --- | --- | --- |
 | ![](e2e-home.png) | ![](e2e-chores.png) | ![](e2e-ledger.png) | ![](e2e-report.png) | ![](e2e-report-mobile.png) |
 
+### Interactive session (screenshots)
+
+After the headless runs, I approved the project MCP server in an interactive `claude` session and ran the
+skill by hand:
+
+| Screenshot | Shows |
+| --- | --- |
+| [`01-mcp-connected.png`](screenshots/01-mcp-connected.png) | `claude mcp list`: `playwright … @playwright/mcp@0.0.86 … ✔ Connected` |
+| [`02-mcp-list-and-e2e-check.png`](screenshots/02-mcp-list-and-e2e-check.png) | Same session: `/e2e-check /report` calls the playwright tools and checks Net = 0 ¢ and Paid = Share = 298,357 ¢ |
+| [`03-e2e-check-running.png`](screenshots/03-e2e-check-running.png) | The skill moving on to the 390 px phone check. The permission prompt is the agent trying to overwrite run 3's evidence; I declined it |
+| [`04-interactive-report-desktop.png`](screenshots/04-interactive-report-desktop.png), [`05-interactive-report-mobile.png`](screenshots/05-interactive-report-mobile.png) | Screenshots this interactive run took through the MCP |
+
 ## Part 3: Retrospective
 
 [`retrospective.md`](retrospective.md)
