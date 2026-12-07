@@ -14,7 +14,8 @@ export type DomainErrorCode =
   | "INVALID_DATE"
   | "NOT_ASSIGNEE"
   | "ALREADY_DONE"
-  | "UNKNOWN_CHORE";
+  | "UNKNOWN_CHORE"
+  | "INVALID_SWAP";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {
