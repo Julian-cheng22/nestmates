@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { assignWeek } from "./chores";
+import { assignWeek, defineChore } from "./chores";
 import { DomainError } from "./errors";
 import type { Chore, Member } from "./types";
 
@@ -108,6 +108,19 @@ describe("assignWeek", () => {
 
     it("rejects an away id that is not a member", () => {
       expect(codeOf(() => assignWeek({ members, chores: [trash], away: ["ghost"] }))).toBe("UNKNOWN_MEMBER");
+    });
+  });
+});
+
+describe("defineChore", () => {
+  const draft = { id: "c-bath", name: "Bathroom", weight: 3, frequency: "weekly" };
+
+  it("AC US2.1: turns a valid draft into a weekly chore with a trimmed name", () => {
+    expect(defineChore({ ...draft, name: "  Bathroom  " })).toEqual({
+      id: "c-bath",
+      name: "Bathroom",
+      weight: 3,
+      frequency: "weekly",
     });
   });
 });
