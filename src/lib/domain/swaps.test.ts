@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import type { Assignment } from "./chores";
+import { DomainError } from "./errors";
 import { requestSwap, type RequestSwapInput } from "./swaps";
 import type { Member } from "./types";
+
+const codeOf = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (e) {
+    return e instanceof DomainError ? e.code : "not a DomainError";
+  }
+  return "did not throw";
+};
 
 const alex: Member = { id: "m1", name: "Alex" };
 const sam: Member = { id: "m2", name: "Sam" };
@@ -31,5 +41,17 @@ describe("requestSwap", () => {
     const before = structuredClone(assignments);
     expect(requestSwap(ask)).toEqual({ id: "s1", choreId: "c-bath", fromId: "m1", toId: "m2", status: "pending" });
     expect(assignments).toEqual(before);
+  });
+
+  it("AC US4.6: only the assignee can request a swap (NOT_ASSIGNEE)", () => {
+    expect(codeOf(() => requestSwap({ ...ask, actorId: "m3" }))).toBe("NOT_ASSIGNEE");
+  });
+
+  it("AC US4.6: a swap to yourself is rejected (INVALID_SWAP)", () => {
+    expect(codeOf(() => requestSwap({ ...ask, toId: "m1" }))).toBe("INVALID_SWAP");
+  });
+
+  it("AC US4.6: a swap to a non-member is rejected (UNKNOWN_MEMBER)", () => {
+    expect(codeOf(() => requestSwap({ ...ask, toId: "m-stranger" }))).toBe("UNKNOWN_MEMBER");
   });
 });
