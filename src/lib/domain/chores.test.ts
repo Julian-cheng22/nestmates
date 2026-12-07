@@ -135,4 +135,8 @@ describe("defineChore", () => {
   it.each(["", "   ", "\t\n"])("AC US2.3: rejects a blank name %j", (name) => {
     expect(codeOf(() => defineChore({ ...draft, name }))).toBe("INVALID_NAME");
   });
+
+  it.each(["daily", "monthly", "Weekly", ""])("AC US2.4: rejects frequency %j", (frequency) => {
+    expect(codeOf(() => defineChore({ ...draft, frequency }))).toBe("INVALID_FREQUENCY");
+  });
 });
