@@ -101,8 +101,10 @@ export type ChoreDefinition = Chore & { frequency: Frequency };
 
 /** Turn an admin's draft into a chore (PRD US2). */
 export function defineChore(draft: ChoreDraft): ChoreDefinition {
-  assertValidWeight(draft);
-  return { id: draft.id, name: draft.name.trim(), weight: draft.weight, frequency: "weekly" };
+  const name = draft.name.trim();
+  if (name === "") throw new DomainError("INVALID_NAME", "A chore needs a name.");
+  assertValidWeight({ name, weight: draft.weight });
+  return { id: draft.id, name, weight: draft.weight, frequency: "weekly" };
 }
 
 export type ScheduleInput = {

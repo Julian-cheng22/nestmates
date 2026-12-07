@@ -1,5 +1,6 @@
 export type DomainErrorCode =
   | "INVALID_WEIGHT"
+  | "INVALID_NAME"
   | "DUPLICATE_MEMBER"
   | "UNKNOWN_MEMBER"
   | "NO_MEMBERS"
