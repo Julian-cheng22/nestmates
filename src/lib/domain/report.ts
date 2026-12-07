@@ -1,4 +1,5 @@
 import type { Expense } from "./balances";
+import { assertDay } from "./dates";
 import { DomainError } from "./errors";
 import { splitExpense } from "./split";
 import type { Cents, Member } from "./types";
@@ -44,7 +45,6 @@ export type ReportInput = {
 };
 
 const MONTH = /^(\d{4})-(\d{2})$/;
-const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function checkMonth(month: string): void {
   const match = MONTH.exec(month);
@@ -52,29 +52,18 @@ function checkMonth(month: string): void {
   if (m < 1 || m > 12) throw new DomainError("INVALID_DATE", `"${month}" isn't a month like 2026-11.`);
 }
 
-/** A real calendar day in `YYYY-MM-DD` form. Date.UTC is pure (no clock), so determinism holds. */
-function checkDay(date: string): void {
-  const match = DAY.exec(date);
-  if (match) {
-    const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
-    const parsed = new Date(Date.UTC(y, m - 1, d));
-    if (parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d) return;
-  }
-  throw new DomainError("INVALID_DATE", `"${date}" isn't a real date like 2026-11-03.`);
-}
-
 /** All input checks up front (US8.6), like `validate` in chores.ts, so the loops below only add things up. */
 function validate({ members, month, completions, expenses }: ReportInput): void {
   checkMonth(month);
   const ids = new Set(members.map((m) => m.id));
   for (const completion of completions) {
-    checkDay(completion.doneOn);
+    assertDay(completion.doneOn);
     if (!ids.has(completion.memberId)) {
       throw new DomainError("UNKNOWN_MEMBER", `${completion.memberId} is not in the household.`);
     }
   }
   for (const expense of expenses) {
-    checkDay(expense.date);
+    assertDay(expense.date);
     if (!ids.has(expense.paidBy)) throw new DomainError("UNKNOWN_MEMBER", `${expense.paidBy} is not in the household.`);
   }
 }
