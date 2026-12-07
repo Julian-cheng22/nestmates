@@ -88,6 +88,19 @@ export function assignWeek(input: WeekInput): WeekResult {
   return { assignments, points };
 }
 
+/** Only weekly chores exist today (PRD US2); the union widens when another frequency is added. */
+export type Frequency = "weekly";
+
+/** What an admin submits. `frequency` is a plain string because it comes from a form; the rule decides what's valid. */
+export type ChoreDraft = { id: string; name: string; weight: number; frequency: string };
+
+export type ChoreDefinition = Chore & { frequency: Frequency };
+
+/** Turn an admin's draft into a chore (PRD US2). */
+export function defineChore(draft: ChoreDraft): ChoreDefinition {
+  return { id: draft.id, name: draft.name.trim(), weight: draft.weight, frequency: "weekly" };
+}
+
 export type ScheduleInput = {
   members: readonly Member[];
   chores: readonly Chore[];
