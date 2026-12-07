@@ -40,3 +40,33 @@ export function requestSwap(input: RequestSwapInput): SwapRequest {
   }
   return { id, choreId, fromId: actorId, toId, status: "pending" };
 }
+
+export type RespondInput = {
+  members: readonly Member[];
+  /** This week's assignments, after any accepted swaps. */
+  assignments: readonly Assignment[];
+  /** Completions already recorded for this week. */
+  completions: readonly ChoreCompletion[];
+  request: SwapRequest;
+  actorId: string;
+  accept: boolean;
+};
+
+export type RespondResult = { request: SwapRequest; assignments: Assignment[] };
+
+/** US4.8: the target answers a swap request. Accepting hands them the chore; inputs are never mutated. */
+export function respondToSwap({ members, assignments, request }: RespondInput): RespondResult {
+  const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
+  return {
+    request: { ...request, status: "accepted" },
+    assignments: assignments.map((a) =>
+      a.choreId === request.choreId
+        ? {
+            choreId: a.choreId,
+            memberId: request.toId,
+            reason: `swapped from ${nameOf(request.fromId)}, accepted by ${nameOf(request.toId)}`,
+          }
+        : a,
+    ),
+  };
+}
