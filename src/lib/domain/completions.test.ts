@@ -68,4 +68,19 @@ describe("markDone", () => {
     const completions = [markDone({ ...base, actorId: "m2", choreId: "c-trash" })];
     expect(markDone({ ...base, completions }).choreId).toBe("c-bath");
   });
+
+  it("AC US4.4: a chore that isn't in this week's assignments is rejected with UNKNOWN_CHORE", () => {
+    expect(codeOf(() => markDone({ ...base, choreId: "c-ghost" }))).toBe("UNKNOWN_CHORE");
+  });
+
+  it("AC US4.4: an actor who isn't a member is rejected with UNKNOWN_MEMBER", () => {
+    expect(codeOf(() => markDone({ ...base, actorId: "m-stranger" }))).toBe("UNKNOWN_MEMBER");
+  });
+
+  it.each(["2026-02-30", "2026-13-01", "2026-12-2", "yesterday", ""])(
+    "AC US4.4: doneOn %j is rejected with INVALID_DATE",
+    (doneOn) => {
+      expect(codeOf(() => markDone({ ...base, doneOn }))).toBe("INVALID_DATE");
+    },
+  );
 });
