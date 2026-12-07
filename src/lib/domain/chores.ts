@@ -104,6 +104,9 @@ export function defineChore(draft: ChoreDraft): ChoreDefinition {
   const name = draft.name.trim();
   if (name === "") throw new DomainError("INVALID_NAME", "A chore needs a name.");
   assertValidWeight({ name, weight: draft.weight });
+  if (draft.frequency !== "weekly") {
+    throw new DomainError("INVALID_FREQUENCY", `Chore "${name}" repeats "${draft.frequency}"; only weekly is supported.`);
+  }
   return { id: draft.id, name, weight: draft.weight, frequency: "weekly" };
 }
 
