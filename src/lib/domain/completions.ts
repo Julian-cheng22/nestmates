@@ -18,11 +18,15 @@ export type MarkDoneInput = {
 };
 
 /** US4: the assignee marks their chore done, producing the completion the fairness report (US8) counts. */
-export function markDone({ chores, assignments, actorId, choreId, doneOn }: MarkDoneInput): ChoreCompletion {
+export function markDone({ chores, assignments, completions, actorId, choreId, doneOn }: MarkDoneInput): ChoreCompletion {
   // PRD "their own chore": no admin override, and a flagged chore (memberId null) has no owner (plan D1, D2).
   const assignee = assignments.find((a) => a.choreId === choreId)?.memberId;
   if (assignee !== actorId) {
     throw new DomainError("NOT_ASSIGNEE", `Only the member this chore is assigned to can mark it done.`);
+  }
+  // A repeat is an error, not a no-op: a double submit must not count the points twice in US8 (plan D3).
+  if (completions.some((c) => c.choreId === choreId)) {
+    throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
   }
   const weight = chores.find((c) => c.id === choreId)?.weight ?? 0;
   return { choreId, memberId: actorId, weight, doneOn };
