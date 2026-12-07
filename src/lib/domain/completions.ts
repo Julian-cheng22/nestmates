@@ -33,9 +33,16 @@ export function markDone(input: MarkDoneInput): ChoreCompletion {
   if (assignment.memberId !== actorId) {
     throw new DomainError("NOT_ASSIGNEE", `Only the member this chore is assigned to can mark it done.`);
   }
-  // A repeat is an error, not a no-op: a double submit must not count the points twice in US8 (plan D3).
+  assertNotDone(completions, choreId);
+  return { choreId, memberId: actorId, weight: chore.weight, doneOn };
+}
+
+/**
+ * A chore is done at most once a week. A repeat is an error, not a no-op, so a double submit can't count the points
+ * twice in US8 (plan D3); swaps use the same rule, since a done chore has nothing left to hand off.
+ */
+export function assertNotDone(completions: readonly ChoreCompletion[], choreId: string): void {
   if (completions.some((c) => c.choreId === choreId)) {
     throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
   }
-  return { choreId, memberId: actorId, weight: chore.weight, doneOn };
 }

@@ -1,4 +1,5 @@
 import type { Assignment } from "./chores";
+import { assertNotDone } from "./completions";
 import { DomainError } from "./errors";
 import type { ChoreCompletion } from "./report";
 import type { Member } from "./types";
@@ -31,9 +32,7 @@ export function requestSwap(input: RequestSwapInput): SwapRequest {
   }
   if (toId === actorId) throw new DomainError("INVALID_SWAP", `You can't hand a chore to yourself.`);
   if (!members.some((m) => m.id === toId)) throw new DomainError("UNKNOWN_MEMBER", `${toId} is not in the household.`);
-  if (completions.some((c) => c.choreId === choreId)) {
-    throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
-  }
+  assertNotDone(completions, choreId);
   // One open offer per chore, so two people can't both accept it (plan D7).
   if (requests.some((r) => r.choreId === choreId && r.status === "pending")) {
     throw new DomainError("SWAP_PENDING", `This chore already has a swap request waiting for an answer.`);
@@ -69,9 +68,7 @@ export function respondToSwap(input: RespondInput): RespondResult {
   if (assignments.find((a) => a.choreId === request.choreId)?.memberId !== request.fromId) {
     throw new DomainError("NOT_ASSIGNEE", `This chore is no longer assigned to the member who offered it.`);
   }
-  if (completions.some((c) => c.choreId === request.choreId)) {
-    throw new DomainError("ALREADY_DONE", `This chore is already done this week.`);
-  }
+  assertNotDone(completions, request.choreId);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
   return {
     request: { ...request, status: "accepted" },
