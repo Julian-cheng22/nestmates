@@ -36,13 +36,16 @@ function validate({ members, chores, away = [] }: WeekInput): void {
   for (const id of away) {
     if (!ids.has(id)) throw new DomainError("UNKNOWN_MEMBER", `Away member ${id} is not in the household.`);
   }
-  for (const c of chores) {
-    if (!Number.isInteger(c.weight) || c.weight < MIN_WEIGHT || c.weight > MAX_WEIGHT) {
-      throw new DomainError(
-        "INVALID_WEIGHT",
-        `Chore "${c.name}" has weight ${c.weight}; weights are whole numbers ${MIN_WEIGHT}–${MAX_WEIGHT}.`,
-      );
-    }
+  for (const c of chores) assertValidWeight(c);
+}
+
+/** PRD US2: effort weights are whole numbers 1–5. Shared by `defineChore` and `assignWeek`. */
+function assertValidWeight({ name, weight }: { name: string; weight: number }): void {
+  if (!Number.isInteger(weight) || weight < MIN_WEIGHT || weight > MAX_WEIGHT) {
+    throw new DomainError(
+      "INVALID_WEIGHT",
+      `Chore "${name}" has weight ${weight}; weights are whole numbers ${MIN_WEIGHT}–${MAX_WEIGHT}.`,
+    );
   }
 }
 
@@ -98,6 +101,7 @@ export type ChoreDefinition = Chore & { frequency: Frequency };
 
 /** Turn an admin's draft into a chore (PRD US2). */
 export function defineChore(draft: ChoreDraft): ChoreDefinition {
+  assertValidWeight(draft);
   return { id: draft.id, name: draft.name.trim(), weight: draft.weight, frequency: "weekly" };
 }
 
