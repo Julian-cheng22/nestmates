@@ -58,4 +58,14 @@ describe("markDone", () => {
       expect(codeOf(() => markDone({ ...base, assignments: flagged, actorId }))).toBe("NOT_ASSIGNEE");
     }
   });
+
+  it("AC US4.3: a chore already done this week is rejected with ALREADY_DONE", () => {
+    const completions = [markDone(base)];
+    expect(codeOf(() => markDone({ ...base, completions, doneOn: "2026-12-03" }))).toBe("ALREADY_DONE");
+  });
+
+  it("AC US4.3: another chore's completion doesn't block this one", () => {
+    const completions = [markDone({ ...base, actorId: "m2", choreId: "c-trash" })];
+    expect(markDone({ ...base, completions }).choreId).toBe("c-bath");
+  });
 });
