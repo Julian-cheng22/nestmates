@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Assignment } from "./chores";
 import { DomainError } from "./errors";
-import { requestSwap, type RequestSwapInput } from "./swaps";
+import { requestSwap, respondToSwap, type RequestSwapInput, type RespondInput } from "./swaps";
 import type { Member } from "./types";
 
 const codeOf = (fn: () => unknown) => {
@@ -68,5 +68,22 @@ describe("requestSwap", () => {
   it("AC US4.7: a declined request doesn't block a new one", () => {
     const requests = [{ ...requestSwap(ask), status: "declined" as const }];
     expect(requestSwap({ ...ask, requests, id: "s2", toId: "m3" }).status).toBe("pending");
+  });
+});
+
+describe("respondToSwap", () => {
+  const pending = requestSwap(ask);
+  const answer: RespondInput = { members, assignments, completions: [], request: pending, actorId: "m2", accept: true };
+
+  it("AC US4.8: when the target accepts, the chore is theirs with a reason and the rest is unchanged", () => {
+    const before = structuredClone(assignments);
+    const r = respondToSwap(answer);
+    expect(r.request).toEqual({ ...pending, status: "accepted" });
+    expect(r.assignments).toEqual([
+      { choreId: "c-bath", memberId: "m2", reason: "swapped from Alex, accepted by Sam" },
+      assignments[1],
+      assignments[2],
+    ]);
+    expect(assignments).toEqual(before);
   });
 });
