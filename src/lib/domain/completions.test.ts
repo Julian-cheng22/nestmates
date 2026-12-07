@@ -73,6 +73,10 @@ describe("markDone", () => {
     expect(codeOf(() => markDone({ ...base, choreId: "c-ghost" }))).toBe("UNKNOWN_CHORE");
   });
 
+  it("AC US4.4: an assigned chore missing from the chore list is rejected, not counted as 0 points", () => {
+    expect(codeOf(() => markDone({ ...base, chores: [trash] }))).toBe("UNKNOWN_CHORE");
+  });
+
   it("AC US4.4: an actor who isn't a member is rejected with UNKNOWN_MEMBER", () => {
     expect(codeOf(() => markDone({ ...base, actorId: "m-stranger" }))).toBe("UNKNOWN_MEMBER");
   });
