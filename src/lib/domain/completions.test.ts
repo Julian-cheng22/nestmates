@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import type { Assignment } from "./chores";
 import { markDone, type MarkDoneInput } from "./completions";
+import { DomainError } from "./errors";
 import type { Chore, Member } from "./types";
+
+const codeOf = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (e) {
+    return e instanceof DomainError ? e.code : "not a DomainError";
+  }
+  return "did not throw";
+};
 
 const alex: Member = { id: "m1", name: "Alex" };
 const sam: Member = { id: "m2", name: "Sam" };
@@ -36,5 +46,16 @@ describe("markDone", () => {
       weight: 1,
       doneOn: "2026-12-02",
     });
+  });
+
+  it("AC US4.2: anyone but the assignee is rejected with NOT_ASSIGNEE", () => {
+    expect(codeOf(() => markDone({ ...base, actorId: "m2", choreId: "c-bath" }))).toBe("NOT_ASSIGNEE");
+  });
+
+  it("AC US4.2: an unassigned chore can't be marked done by anyone", () => {
+    const flagged: Assignment[] = [{ choreId: "c-bath", memberId: null, reason: "nobody available" }];
+    for (const actorId of ["m1", "m2"]) {
+      expect(codeOf(() => markDone({ ...base, assignments: flagged, actorId }))).toBe("NOT_ASSIGNEE");
+    }
   });
 });
