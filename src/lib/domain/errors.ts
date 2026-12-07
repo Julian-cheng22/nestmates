@@ -13,7 +13,8 @@ export type DomainErrorCode =
   | "TOO_MANY_MEMBERS"
   | "INVALID_DATE"
   | "NOT_ASSIGNEE"
-  | "ALREADY_DONE";
+  | "ALREADY_DONE"
+  | "UNKNOWN_CHORE";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {
