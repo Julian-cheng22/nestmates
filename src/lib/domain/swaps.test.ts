@@ -86,4 +86,10 @@ describe("respondToSwap", () => {
     ]);
     expect(assignments).toEqual(before);
   });
+
+  it("AC US4.9: when the target declines, the request is declined and nothing is reassigned", () => {
+    const r = respondToSwap({ ...answer, accept: false });
+    expect(r.request).toEqual({ ...pending, status: "declined" });
+    expect(r.assignments).toEqual(assignments);
+  });
 });
