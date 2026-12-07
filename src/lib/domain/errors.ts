@@ -16,7 +16,9 @@ export type DomainErrorCode =
   | "ALREADY_DONE"
   | "UNKNOWN_CHORE"
   | "INVALID_SWAP"
-  | "SWAP_PENDING";
+  | "SWAP_PENDING"
+  | "NOT_SWAP_TARGET"
+  | "SWAP_CLOSED";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {

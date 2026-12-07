@@ -55,7 +55,14 @@ export type RespondInput = {
 export type RespondResult = { request: SwapRequest; assignments: Assignment[] };
 
 /** US4.8: the target answers a swap request. Accepting hands them the chore; inputs are never mutated. */
-export function respondToSwap({ members, assignments, request, accept }: RespondInput): RespondResult {
+export function respondToSwap({ members, assignments, request, actorId, accept }: RespondInput): RespondResult {
+  // A hand-off needs the other member's own yes (PRD US4); nobody answers for them (plan D6).
+  if (actorId !== request.toId) {
+    throw new DomainError("NOT_SWAP_TARGET", `Only the member being asked can answer this swap request.`);
+  }
+  if (request.status !== "pending") {
+    throw new DomainError("SWAP_CLOSED", `This swap request was already ${request.status}.`);
+  }
   if (!accept) return { request: { ...request, status: "declined" }, assignments: [...assignments] };
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
   return {
